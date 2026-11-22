@@ -3,389 +3,373 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f4f1ea" />
+    <title>
+      When Does Reading a Cartesian Target Change Robot Replay? — Zhangwei Chen
+    </title>
     <meta
       name="description"
-      content="RSS study of when reading a hidden Cartesian controller target changes robot replay, contact, and task outcome."
+      content="Inspect paired Sawyer simulations showing when reading a controller’s stored Cartesian target rescues a push, breaks a push, or leaves the outcome unchanged."
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="RSS · Cartesian Target Readback" />
+    <meta name="theme-color" content="#f5f3ed" />
+    <link
+      rel="canonical"
+      href="https://shiraikuroko123.github.io/rss-cartesian-target-replay/"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="When Does Reading a Cartesian Target Change Robot Replay?"
+    />
     <meta
       property="og:description"
-      content="A paired Sawyer replay study of hidden controller targets, bounded writes, contact propagation, and task outcome."
+      content="Compare matched Sawyer replays and follow the object from a changed command to its final position."
     />
-    <meta property="og:url" content="https://shiraikuroko123.github.io/rss-cartesian-target-replay/" />
-    <meta property="og:image" content="https://shiraikuroko123.github.io/rss-cartesian-target-replay/assets/rss-study-workflow.png" />
-    <meta property="og:image:alt" content="RSS study workflow from target readback to physical contact" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="RSS · Cartesian Target Readback" />
+    <meta
+      property="og:url"
+      content="https://shiraikuroko123.github.io/rss-cartesian-target-replay/"
+    />
+    <meta
+      property="og:image"
+      content="https://shiraikuroko123.github.io/rss-cartesian-target-replay/assets/videos/rss-rescue-one-read-poster.jpg"
+    />
+    <meta
+      property="og:image:alt"
+      content="A simulated red Sawyer arm pushing a cylinder on a wooden table."
+    />
+    <meta property="og:image:width" content="960" />
+    <meta property="og:image:height" content="540" />
+    <meta
+      name="twitter:title"
+      content="When Does Reading a Cartesian Target Change Robot Replay?"
+    />
     <meta
       name="twitter:description"
-      content="When does reading a Cartesian target change robot replay?"
+      content="Explore paired Sawyer pushes from the same simulation state."
     />
-    <meta name="twitter:image" content="https://shiraikuroko123.github.io/rss-cartesian-target-replay/assets/rss-study-workflow.png" />
-    <link rel="canonical" href="https://shiraikuroko123.github.io/rss-cartesian-target-replay/" />
+    <meta
+      name="twitter:image"
+      content="https://shiraikuroko123.github.io/rss-cartesian-target-replay/assets/videos/rss-rescue-one-read-poster.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="author" content="Zhangwei Chen" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=1" />
-    <script src="app.js?v=1" defer></script>
-    <title>RSS · Cartesian Target Readback</title>
+    <link
+      rel="preload"
+      href="assets/fonts/instrument-serif.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
   </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-
-    <header class="site-header">
-      <div class="shell header-inner">
-        <a class="wordmark" href="#top" aria-label="RSS Robot Replay home">
-          <span class="wordmark-dot"></span>
-          <span>RSS ROBOT<br /><em>REPLAY</em></span>
-        </a>
-        <nav class="nav" aria-label="Primary navigation">
-          <a href="#question">Question</a>
-          <a href="#evidence">Evidence</a>
-          <a href="#extensions">Extension</a>
-          <a href="#reproduce">Reproduce</a>
-        </nav>
-        <div class="header-tools">
-          <a class="header-link" href="https://github.com/Shiraikuroko123/rss-cartesian-target-replay" target="_blank" rel="noreferrer">GitHub ↗</a>
-        </div>
-      </div>
+  <body id="top">
+    <a class="skip" href="#main">Skip to research</a>
+    <header class="mast wrap">
+      <a class="identity" href="#top"
+        ><span class="mark" aria-hidden="true"><i></i><i></i></span> Cartesian
+        Replay</a
+      >
+      <nav aria-label="Page navigation">
+        <a href="#results">Findings</a><a href="#materials">Materials</a
+        ><a class="navpaper" href="papers/rss/rss-manuscript.pdf"
+          >Read paper <span aria-hidden="true">↗</span></a
+        >
+      </nav>
     </header>
-
     <main id="main">
-      <section class="hero" id="top">
-        <div class="shell hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow">ROBOTICS: SCIENCE AND SYSTEMS · SUBMISSION DRAFT · 2026</p>
-            <h1>When reading a Cartesian target <span>changes robot replay.</span></h1>
-            <p class="hero-lede">
-              A minimax analysis identifies when one controller-target readback can reduce the next bounded write
-              error. Paired Sawyer pushing replays then trace that changed write through first contact and final
-              object outcome.
-            </p>
-            <div class="hero-actions">
-              <a class="button button-dark" href="#evidence">Follow the evidence <span>↓</span></a>
-              <a class="text-button" href="papers/rss/rss-manuscript.pdf">Read the RSS manuscript ↗</a>
-            </div>
-            <div class="hero-note">
-              <span class="status-mark"></span>
-              <span>Simulation · paired Sawyer replay · 216 matched comparisons</span>
+      <section class="wrap opener" aria-labelledby="paper-title">
+        <div class="identity-row">
+          <h1 id="paper-title">
+            When Does Reading a Cartesian Target Change Robot Replay?
+          </h1>
+          <div class="author">
+            <strong>Zhangwei Chen</strong><span>Independent researcher</span
+            ><span>Research manuscript · 2026</span>
+          </div>
+        </div>
+        <figure class="viewer" aria-label="Paired Sawyer replay explorer">
+          <div class="screen">
+            <video
+              id="replay"
+              width="1920"
+              height="1080"
+              muted
+              playsinline
+              loop
+              controls
+              preload="none"
+              poster="assets/videos/rss-rescue-one-read-poster.jpg"
+              aria-label="Sawyer replay, positive offset, one read. The push succeeds."
+            ></video
+            ><noscript
+              ><a
+                class="native-file"
+                href="assets/videos/rss-sawyer-rescue-one-read-1080p.mp4"
+                >Open the native replay video</a
+              ></noscript
+            >
+            <div class="playbar" hidden>
+              <button id="play" type="button" aria-label="Play replay">
+                <span class="play-icon" aria-hidden="true"></span
+                ><span id="play-word">Play</span></button
+              ><label class="sr" for="progress"
+                >Replay position in control steps</label
+              ><input
+                id="progress"
+                type="range"
+                min="0"
+                max="149"
+                value="0"
+                step="1"
+              /><output id="clock" for="progress">0 / 149</output>
             </div>
           </div>
-          <div class="hero-figure">
-            <div class="hero-figure-top">
-              <span>LIVE REPLAY / ONE TARGET READ</span>
-              <span>RSS</span>
+          <figcaption class="console">
+            <h2>The paired push</h2>
+            <p>
+              One Sawyer layout, mirrored object placements. Switch branches to
+              see where the cylinder finishes.
+            </p>
+            <fieldset>
+              <legend>Object offset</legend>
+              <div class="choice">
+                <label
+                  ><input
+                    type="radio"
+                    name="offset"
+                    value="rescue"
+                    checked
+                  /><span>+24 mm</span></label
+                ><label
+                  ><input type="radio" name="offset" value="loss" /><span
+                    >−24 mm</span
+                  ></label
+                >
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Controller branch</legend>
+              <div class="choice">
+                <label
+                  ><input
+                    type="radio"
+                    name="branch"
+                    value="one-read"
+                    checked
+                  /><span>One read</span></label
+                ><label
+                  ><input type="radio" name="branch" value="no-read" /><span
+                    >No read</span
+                  ></label
+                >
+              </div>
+            </fieldset>
+            <div class="outcome" aria-live="polite">
+              <span>Final goal distance</span
+              ><strong id="distance">41.1 <small>mm</small></strong
+              ><b id="outcome">Push succeeds</b>
             </div>
-            <div class="hero-image-wrap hero-video-frame">
+          </figcaption>
+        </figure>
+        <div class="frame-caption">
+          <span>Meta-World simulation · Sawyer push · 20 frames/s</span
+          ><span>Layout 9123600 · Read scheduled at step 36</span>
+        </div>
+      </section>
+      <section class="wrap section" id="results">
+        <div class="story-title">
+          <h2>A changed write can push the object either way.</h2>
+          <p>
+            The replay controller estimates the Cartesian target stored inside
+            the arm’s controller. A synchronous read replaces that estimate
+            before the next bounded command. We fork the simulated state
+            immediately before the read so both branches share the same past.
+          </p>
+        </div>
+        <div class="findings">
+          <div class="trace">
+            <h3>Object path relative to goal</h3>
+            <div class="trace-chooser">
+              <span id="offset-caption">+24 mm object offset</span
+              ><button type="button" id="switch-trace">Show −24 mm path</button>
+            </div>
+            <div class="plot">
+              <canvas
+                id="plot"
+                aria-label="Top-down paths of the object for both branches, in millimetres from the goal"
+                role="img"
+              ></canvas
+              ><noscript
+                ><img
+                  src="assets/rss-paired-push.png"
+                  alt="Paired paths show a rescue under positive offset and a loss under negative offset."
+              /></noscript>
+            </div>
+            <div class="legend">
+              <span class="solid">One read</span
+              ><span class="dashed">No read</span><span class="goal">Goal</span>
+            </div>
+          </div>
+          <div class="results-copy">
+            <h3>Across all 216 pairs</h3>
+            <p>
+              Each of 24 layouts contributes three object offsets and three read
+              times. All 216 next writes shift by at least 1 mm. The first
+              sampled pad contact changes in 105 pairs. Only 18 pairs reverse
+              final success.
+            </p>
+            <table>
+              <caption class="sr">
+                Terminal outcome comparison
+              </caption>
+              <tbody>
+                <tr>
+                  <td>Read rescues a failed push</td>
+                  <td>6 pairs</td>
+                </tr>
+                <tr>
+                  <td>Read loses a successful push</td>
+                  <td>12 pairs</td>
+                </tr>
+                <tr>
+                  <td>Outcome stays the same</td>
+                  <td>198 pairs</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="fine">
+              Success was 126/216 with a read and 132/216 without one. The
+              paired difference was −2.78 percentage points (95%
+              layout-bootstrap interval −5.56 to −0.46). The 72 no-read
+              trajectories each serve three time-matched comparisons.
+            </p>
+          </div>
+        </div>
+        <p class="selection">
+          The filmed layout is the lowest-numbered one in which mirrored offsets
+          reverse the outcome in opposite directions. Both displayed pairs use
+          the shortest qualifying lead, five steps before demonstrated contact.
+          The path plot shows the horizontal projection. The final distances
+          above include all three spatial dimensions.
+        </p>
+      </section>
+      <section class="holdout">
+        <div class="wrap story-title">
+          <h2>Can the controller choose when to read?</h2>
+          <div>
+            <p>
+              On 24 new layouts, a rule used hand motion and expected write
+              changes to select one read or skip it. It spent 76 reads over 144
+              conditions and succeeded on exactly the same 75 conditions as the
+              zero-read observer.
+            </p>
+            <p>
+              All six policies agreed in 140 conditions. The state-based rule
+              gained one push and lost one against its equal-budget fixed-time
+              comparator. In this simulated task, choosing when to query yielded
+              no measured increase in final success.
+            </p>
+            <a href="papers/rss/plot-source/sawyer-policy-episodes.csv"
+              >Inspect all six policies (CSV)
+              <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="wrap section" id="materials">
+        <div class="story-title">
+          <h2>Paper &amp; materials</h2>
+          <p>
+            The manuscript traces the effect of a read from its one-step
+            geometric value to a paired physical outcome. The downloadable
+            source includes the inputs and scripts for all seven figure panels.
+          </p>
+        </div>
+        <div class="artifacts">
+          <a href="papers/rss/rss-manuscript.pdf"
+            ><span>Full manuscript</span><small>6 pages · PDF</small
+            ><b aria-hidden="true">↗</b></a
+          ><a
+            href="papers/rss/RSS-2027_Cartesian-Target-Readback_LaTeX-Source.zip"
+            download
+            ><span>Editable paper and figure data</span
+            ><small>LaTeX · ZIP</small><b aria-hidden="true">↓</b></a
+          ><a
+            href="papers/rss/plot-source/contact-pair-measurements.csv"
+            download
+            ><span>Paired outcome measurements</span
+            ><small>216 comparisons · CSV</small><b aria-hidden="true">↓</b></a
+          ><a
+            href="https://github.com/Shiraikuroko123/rss-cartesian-target-replay"
+            ><span>Project repository</span><small>GitHub</small
+            ><b aria-hidden="true">↗</b></a
+          >
+        </div>
+        <details class="fieldnotes">
+          <summary>Supplementary tabletop footage</summary>
+          <p>
+            These exploratory recordings show clutter and occlusion in separate
+            simulation experiments. All 216 paired comparisons and all 144
+            timing conditions above come from the Sawyer protocol.
+          </p>
+          <div class="supp">
+            <figure>
               <video
-                aria-label="Sawyer pushing replay with one Cartesian target readback"
-                autoplay
-                muted
-                loop
+                width="960"
+                height="540"
+                controls
+                preload="none"
                 playsinline
-                preload="metadata"
-                poster="assets/videos/rss-rescue-one-read-poster.jpg"
-                width="1920"
-                height="1080"
-              >
-                <source src="assets/videos/rss-sawyer-rescue-one-read-1080p.mp4" type="video/mp4" />
-              </video>
-              <div class="figure-stamp">ONE READ → CONTACT</div>
-              <div class="scanline" aria-hidden="true"></div>
-            </div>
-            <p class="figure-caption">
-              Sawyer pushing replay with one synchronous target readback. The clip is simulation output rendered at
-              1920×1080 and 20 FPS.
-            </p>
-            <div class="signal-orbit" aria-label="RSS evidence path">
-              <span class="orbit-node node-one">OBSERVE</span>
-              <span class="orbit-line line-one"></span>
-              <span class="orbit-node node-two">READ</span>
-              <span class="orbit-line line-two"></span>
-              <span class="orbit-node node-three">WRITE</span>
-              <span class="orbit-line line-three"></span>
-              <span class="orbit-node node-four">CONTACT</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="shell metric-rail" aria-label="RSS study metrics">
-          <div class="metric">
-            <strong>216</strong>
-            <span>paired Sawyer pushing comparisons</span>
-          </div>
-          <div class="metric">
-            <strong>105</strong>
-            <span>pairs with a first-contact change</span>
-          </div>
-          <div class="metric">
-            <strong>18</strong>
-            <span>terminal outcome flips</span>
-          </div>
-          <div class="metric metric-accent">
-            <strong>−2.78 pp</strong>
-            <span>readback minus no-readback success</span>
-          </div>
-        </div>
-        <div class="shell motion-rail" aria-label="RSS research path">
-          <span class="motion-tag">EVIDENCE PATH</span>
-          <div class="motion-track">
-            <span class="motion-point active">source tape</span>
-            <i></i>
-            <span class="motion-point">hidden origin</span>
-            <i></i>
-            <span class="motion-point">bounded write</span>
-            <i></i>
-            <span class="motion-point">contact outcome</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="section question-section" id="question">
-        <div class="shell narrow">
-          <p class="section-index">01 / THE QUESTION</p>
-          <h2>A controller target can be hidden while replay continues.</h2>
-          <p class="section-intro">
-            A sender can reconstruct what it believes it wrote, while the receiver may hold a different Cartesian
-            target after an overwritten or dropped input. RSS asks when a direct readback changes the next bounded
-            target write enough to reach the object differently.
-          </p>
-        </div>
-        <div class="shell split-question">
-          <article class="question-card rss-tint">
-            <div class="card-top"><span>ANALYSIS</span><span>WHEN</span></div>
-            <h3>Origin-specific corrections have a reachable region.</h3>
-            <p>
-              The minimax construction compares a readback branch with an estimated-origin branch under the same
-              action limits. It predicts when the next write can improve the worst-case Cartesian target error.
-            </p>
-          </article>
-          <article class="question-card ral-tint">
-            <div class="card-top"><span>PHYSICS</span><span>WHAT FOLLOWS</span></div>
-            <h3>A changed target can still meet the same contact geometry.</h3>
-            <p>
-              The paired replay follows each changed write through the first contact with the pushed object and the
-              native task predicate. Contact can mediate, erase, rescue, or reverse the effect of readback.
-            </p>
-          </article>
-        </div>
-        <div class="shell relation-line">
-          <span class="line-dot"></span>
-          <span>One question from hidden origin to bounded write to contact</span>
-          <span class="line-rule"></span>
-          <span>Simulation evidence · no real-robot claim</span>
-        </div>
-      </section>
-
-      <section class="section evidence-section" id="evidence">
-        <div class="shell section-heading">
-          <div>
-            <p class="section-index">02 / MEASURED EVIDENCE</p>
-            <h2>Follow the changed write until it reaches the object.</h2>
-          </div>
-          <p class="section-side-note">
-            Every figure and clip belongs to the RSS protocol. Captions identify the branch, condition, and boundary
-            of what the measurement establishes.
-          </p>
-        </div>
-
-        <div class="shell study-panel rss-panel">
-          <div class="study-header">
-            <div>
-              <span class="study-kicker">RSS / CONTACT PROPAGATION</span>
-              <h3>Readback can change the write without improving every task outcome.</h3>
-            </div>
-            <div class="study-pullquote">
-              <strong>105 / 216</strong>
-              <span>pairs changed first contact</span>
-            </div>
-          </div>
-          <div class="study-grid">
-            <div class="study-copy">
-              <p>
-                The held-out Sawyer cohort injects a five-step translational input drop and three object offsets.
-                The no-readback observer and synchronous-readback branch start from matched states and share the same
-                replay tape.
-              </p>
-              <div class="evidence-table">
-                <div><span>Readback branch</span><strong>126 / 216</strong></div>
-                <div><span>No-readback branch</span><strong>132 / 216</strong></div>
-                <div><span>Outcome flips</span><strong>18 total</strong></div>
-                <div><span>Layout-bootstrap 95% CI</span><strong>[−5.56, −0.46] pp</strong></div>
-              </div>
-              <p class="boundary">
-                <b>Boundary.</b> These are scripted simulated pushing replays with known intervention timing. They
-                establish how contact mediates a target change, not the deployment frequency of reads on a real arm.
-              </p>
-            </div>
-            <figure class="study-figure">
-              <img src="assets/rss-paired-push.png" alt="RSS paired Sawyer pushing paths and terminal outcome comparison" loading="lazy" />
-              <figcaption>Paired Sawyer pushing paths and terminal outcomes.</figcaption>
-            </figure>
-          </div>
-          <div class="figure-strip">
-            <figure>
-              <img src="assets/rss-read-contact.png" alt="RSS contact readback result figure" loading="lazy" />
-              <figcaption>First-contact changes do not fully predict outcome flips.</figcaption>
+                data-extrasrc="assets/videos/complex-online-six-objects.mp4"
+                data-poster="assets/videos/complex-online-six-objects-poster.jpg"
+                aria-label="Online six-object clutter comparison"
+              ></video>
+              <figcaption>
+                Online OpenVLA-OFT queries during bowl placement on the original
+                and a six-object tabletop.
+                <a href="assets/videos/complex-online-six-objects.mp4"
+                  >Open MP4</a
+                >
+              </figcaption>
             </figure>
             <figure>
-              <img src="assets/rss-study-workflow.png" alt="RSS study workflow from origin to contact" loading="lazy" />
-              <figcaption>Study workflow from hidden origin to object contact.</figcaption>
+              <video
+                width="960"
+                height="540"
+                controls
+                preload="none"
+                playsinline
+                data-extrasrc="assets/videos/complex-fixed-occlusion.mp4"
+                data-poster="assets/videos/complex-fixed-occlusion-poster.jpg"
+                aria-label="Fixed action tape in an occluded pantry scene"
+              ></video>
+              <figcaption>
+                A fixed action tape under changed pantry clutter and occlusion.
+                <a href="assets/videos/complex-fixed-occlusion.mp4">Open MP4</a>
+              </figcaption>
             </figure>
           </div>
-          <div class="media-evidence-grid">
-            <figure class="media-card frame-swap">
-              <div class="frame-stage">
-                <img class="frame-no-read" src="assets/rss-terminal-no-read.png" alt="Sawyer terminal state without target readback" loading="lazy" />
-                <img class="frame-read" src="assets/rss-terminal-read.png" alt="Sawyer terminal state after one target readback" loading="lazy" />
-                <span class="frame-label label-no-read">NO READ</span>
-                <span class="frame-label label-read">ONE READ</span>
-              </div>
-              <figcaption>Same negative-offset case, shown as a terminal-state comparison.</figcaption>
-            </figure>
-          </div>
-          <div class="video-evidence-grid" aria-label="RSS replay videos">
-            <figure class="media-card video-card">
-              <div class="video-stage">
-                <video controls preload="none" poster="assets/videos/rss-rescue-no-read-poster.jpg" aria-label="RSS Sawyer rescue replay without target readback">
-                  <source src="assets/videos/rss-sawyer-rescue-no-read-1080p.mp4" type="video/mp4" />
-                </video>
-              </div>
-              <figcaption>Rescue case · no target readback · 1920×1080.</figcaption>
-            </figure>
-            <figure class="media-card video-card">
-              <div class="video-stage">
-                <video controls preload="none" poster="assets/videos/rss-loss-no-read-poster.jpg" aria-label="RSS Sawyer loss replay without target readback">
-                  <source src="assets/videos/rss-sawyer-loss-no-read-1080p.mp4" type="video/mp4" />
-                </video>
-              </div>
-              <figcaption>Loss case · no target readback · 1920×1080.</figcaption>
-            </figure>
-            <figure class="media-card video-card">
-              <div class="video-stage">
-                <video controls preload="none" poster="assets/videos/rss-loss-one-read-poster.jpg" aria-label="RSS Sawyer loss replay with one target readback">
-                  <source src="assets/videos/rss-sawyer-loss-one-read-1080p.mp4" type="video/mp4" />
-                </video>
-              </div>
-              <figcaption>Loss case · one target readback · 1920×1080.</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <section class="section extension-section" id="extensions">
-        <div class="shell section-heading">
-          <div>
-            <p class="section-index">03 / COMPLEX TABLETOP EXTENSION</p>
-            <h2>What changes when the tabletop becomes crowded?</h2>
-          </div>
-          <p class="section-side-note">
-            These two clips are supplementary stress tests for clutter, occlusion, and contact. They are separate
-            from the 216-pair RSS cohort.
-          </p>
-        </div>
-        <div class="shell extension-boundary">
-          <div class="extension-boundary-mark">SCOPE</div>
-          <p>
-            The six-object online comparison uses periodic OpenVLA-OFT queries. The fixed pantry replay isolates
-            occlusion and collision effects with a recorded action tape.
-          </p>
-          <span class="extension-boundary-tag">SIMULATION · SUPPLEMENTARY</span>
-        </div>
-        <div class="shell extension-grid">
-          <figure class="media-card extension-card">
-            <div class="video-stage">
-              <video controls preload="none" poster="assets/videos/complex-online-six-objects-poster.jpg" aria-label="OpenVLA-OFT online replay on a six-object cluttered tabletop">
-                <source src="assets/videos/complex-online-six-objects.mp4" type="video/mp4" />
-              </video>
-              <span class="extension-chip">ONLINE · SIX OBJECTS</span>
-            </div>
-            <figcaption>
-              <strong>Online clutter comparison</strong>
-              <span>LIBERO Spatial bowl placement · original tabletop versus six-object clutter · exploratory OpenVLA-OFT comparison</span>
-            </figcaption>
-          </figure>
-          <figure class="media-card extension-card">
-            <div class="video-stage">
-              <video controls preload="none" poster="assets/videos/complex-fixed-occlusion-poster.jpg" aria-label="Fixed action replay comparing original and occluded pantry layouts">
-                <source src="assets/videos/complex-fixed-occlusion.mp4" type="video/mp4" />
-              </video>
-              <span class="extension-chip">FIXED TAPE · OCCLUSION</span>
-            </div>
-            <figcaption>
-              <strong>Occlusion and collision sensitivity</strong>
-              <span>Matched pantry layouts · recorded arm actions · contact and endpoint effects tracked separately</span>
-            </figcaption>
-          </figure>
-        </div>
-        <div class="shell extension-note">
-          <p>
-            <b>Reading boundary.</b> These clips motivate a future matched study that varies target readback and
-            clutter together. They do not add a new RSS statistic or algorithmic claim.
-          </p>
-          <a class="text-button" href="assets/videos/rss-extension-manifest.json">Open extension manifest ↗</a>
-        </div>
-      </section>
-
-      <section class="section relation-section">
-        <div class="shell relation-grid">
-          <div>
-            <p class="section-index">04 / CLAIM BOUNDARY</p>
-            <h2>One paper, one claim, one evidence path.</h2>
-          </div>
-          <div class="relation-copy">
-            <div class="relation-item">
-              <span class="relation-number">01</span>
-              <p><b>Claim.</b> A hidden Cartesian target can make a bounded replay command differ from the sender's estimate.</p>
-            </div>
-            <div class="relation-item">
-              <span class="relation-number">02</span>
-              <p><b>Evidence.</b> A paired Sawyer protocol traces the changed command through first contact and task outcome.</p>
-            </div>
-            <div class="relation-item">
-              <span class="relation-number">03</span>
-              <p><b>Boundary.</b> The study is simulation-based and does not claim a universal readback schedule or real-robot deployment.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section reproduce-section" id="reproduce">
-        <div class="shell reproduce-grid">
-          <div>
-            <p class="section-index">05 / REPRODUCE</p>
-            <h2>Open the paper, figures, and frozen evidence.</h2>
-            <p class="section-intro">
-              This repository contains only the RSS paper tree and RSS media. The RA-L study has a separate repository
-              and separate website.
-            </p>
-            <div class="artifact-list">
-              <a href="papers/rss/rss-manuscript.pdf"><span>RSS manuscript PDF</span><b>papers/rss/ ↗</b></a>
-              <a href="papers/rss/main.tex"><span>RSS LaTeX source</span><b>main.tex ↗</b></a>
-              <a href="papers/rss/figures/"><span>RSS figures</span><b>figures/ ↗</b></a>
-              <a href="https://github.com/Shiraikuroko123/rss-cartesian-target-replay" target="_blank" rel="noreferrer"><span>GitHub repository</span><b>Open source ↗</b></a>
-            </div>
-          </div>
-          <div class="citation-block">
-            <div class="citation-header"><span>CITATION / PREPRINT DRAFT</span><button type="button" data-copy-citation>Copy</button></div>
-            <pre id="citation"><code>@misc{chen_cartesian_readback_2026,
-  author = {Chen, Zhangwei},
+          <a href="assets/videos/rss-extension-manifest.json"
+            >Tabletop recording sources</a
+          >
+        </details>
+        <details>
+          <summary>Cite this manuscript</summary>
+          <pre><code>@misc{chen2026cartesian,
   title  = {When Does Reading a Cartesian Target Change Robot Replay?},
+  author = {Zhangwei Chen},
   year   = {2026},
-  note   = {RSS submission manuscript and reproducible evidence}
+  note   = {Research manuscript}
 }</code></pre>
-            <p>Publication status is shown in the repository and will be updated after a venue decision.</p>
-          </div>
-        </div>
+          <button type="button" id="copy">Copy BibTeX</button>
+        </details>
       </section>
     </main>
-
-    <footer class="site-footer">
-      <div class="shell footer-inner">
-        <div><span class="footer-mark">RSS</span><span>Cartesian Target Readback</span></div>
-        <span>Independent research · Zhangwei Chen · 2026</span>
-        <a href="#top">Back to top ↑</a>
-      </div>
+    <footer class="wrap feet">
+      <span>Zhangwei Chen · Independent research</span
+      ><a href="assets/videos/rss-media-manifest.json">Replay provenance</a
+      ><a href="#top">Back to top ↑</a>
     </footer>
   </body>
 </html>

@@ -20,7 +20,7 @@
 
 \begin{abstract}
 
-During demonstration replay, a robot can typically measure its end-effector position, whereas the Cartesian target stored internally by the controller may remain hidden. This paper derives how much reading back that internal target reduces worst-case error under single-step command limits, and then examines how the resulting target shift propagates to physical contact and task outcomes. In a simulated Panda lifting task, a single readback corrects an average command-origin estimation error of $120.32\,\text{mm}$; however, because the upward displacement command is already saturated, the next written target changes by only $0.026\,\text{mm}$ on average. Across 216 paired Sawyer pushing comparisons spanning 24 layouts, every pair differs in its written target by at least $1\,\text{mm}$, and 105 pairs exhibit a measurable change in first contact; readback rescues 6 pushes while causing 12 otherwise successful pushes to fail. Across another 24 layouts (144 test conditions), a state-based policy that schedules readbacks from end-effector motion and command history issues 76 queries and succeeds on the exact same 75 conditions as a no-readback observer. Single-step geometric computation reliably identifies when acquiring the hidden target helps correct the command, yet whether that correction improves physical manipulation still depends on how the end-effector makes contact with the object.
+A Cartesian controller may store its next displacement origin internally while exposing only the end-effector position. We ask when reading that origin changes a task outcome. For a single intact command, we derive the reduction in worst-case target error over a box of possible origins. The loss bound and the realized change can differ sharply. During simulated Panda lifting, a read corrects a mean origin error of $120.32\,\mathrm{mm}$ yet changes the next target by only $0.026\,\mathrm{mm}$ because the upward command saturates. On 24 Sawyer pushing layouts, all 216 paired comparisons differ in their next write by at least $1\,\mathrm{mm}$. First sampled pad contact changes in 105 pairs. A read rescues 6 pushes and loses 12, reversing final success in 18 pairs. On 24 further layouts, a state-based rule spends 76 reads and succeeds on exactly the same 75 of 144 conditions as a zero-read observer. These paired results locate where a read first affects replay and show how strongly its effect on success depends on the object placement and query time tested.
 
 \end{abstract}
 
@@ -41,7 +41,7 @@ A Cartesian displacement command can be executed either relative to the currentl
 \label{fig:mechanism}
 \end{figure}
 
-Our central hypothesis is that a single readback improves the next target write only when distinct candidate origins call for different feasible corrections. Action saturation can limit the effect of a read on the next write; Section~III gives the precise condition under which a read leaves the worst-case target loss unchanged. An origin estimate derived from end-effector measurements can also make the worst-case benefit zero. Furthermore, to alter the outcome of a contact-rich task such as pushing, the difference in written targets must also physically affect the manipulated object.
+We use the controller probes and replay controls to relate worst-case write error to the target actually written. New paired pushes test whether a read changes pad contact and final success. For a separate set of held-out layouts, we hypothesized that scheduling reads from hand motion and predicted write changes would improve final-step push success over both fixed and permuted query times at the same total read budget. Our prespecified criterion required the lower 95\% layout-bootstrap bound on each paired success difference to exceed zero.
 
 \section{What Is Observable During Replay}
 
@@ -99,7 +99,7 @@ Since both $\mathcal{D}$ and $\mathcal{B}$ are Cartesian products and the square
 \label{fig:geometry}
 \end{figure}
 
-We evaluated Sawyer's native target-writing function 1,088 times---probing 17 origins (including all box vertices) per geometry, task, seed, and readback setting. Across every geometric condition, the observed maximum squared errors matched the two analytical losses exactly (Fig.~\ref{fig:geometry}). When the candidate origin interval is wide, readback lowers the worst-case distance from $18\,\text{mm}$ to $8\,\text{mm}$; when no reachable target can attain the desired position, the worst-case distance remains $20\,\text{mm}$ either way. Even when the worst-case losses are equal, readback can still improve performance at specific realized origins.
+We evaluated eight fixed geometries on Sawyer's native target writer. Across two tasks, two seeds per task, two readback settings and 17 origins including all box vertices, the 1,088 setter calls reproduced the analytical worst-case errors (Fig.~\ref{fig:geometry}). In one geometry, a read lowers the worst distance from $18$ to $8\,\mathrm{mm}$. In another, both settings have a worst distance of $20\,\mathrm{mm}$. Equality of the worst-case losses still permits different errors at a particular realized origin.
 
 \input{execution}
 

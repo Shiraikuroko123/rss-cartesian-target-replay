@@ -9,25 +9,32 @@
   "embedded_type1_fonts": 35,
   "overfull_boxes": 0,
   "isolated_build_from_zip": true,
+  "all_seven_panels_replotted_in_isolation": true,
   "isolated_text_and_page_rasters_match": true,
   "page_raster_sha256": [
-    "590321e0eba188d19b6d157d3552d793208662a63a2f7e3662f62f40d7f0e96e",
-    "9b437d3f3dbee6e84d2ecd4483d109d448c98df8dc8cd07b42e1082754a39b2b",
-    "54092b237a1479caca1038e05d0373be7b0b84cb4e1a54fcb696cfe4e9732449",
-    "37db0349ecbb99b906dcc1fa2a491355a18bd3a3c8a565a8ea271bb5d437b4ee",
-    "99a790e3cfd2f46b812bd4ebe3a95a750f3319e87e7f968b4e67abb10871de89",
-    "7b6c1dab24a6083ba35f3c236c73d9c1081737d356ef222ba9701d74e24b9029"
+    "84b44f8955ba13231515756b6282a4acc5cd39750facacc0e8cd2c6e237ac2e8",
+    "3892ce4ee8f31c643a21b8b9af20eb1b7fe74140febad297256fe255eae5a46b",
+    "ad8da19975e708b31262a405f7e4130c5d8b5c0d5dbfdf19c9d8bd77cbeaa157",
+    "e051b39f11493756eafcc6aa34aee6004f291eede9e2e023faba2fb0fa0c0273",
+    "29e7aeaf5f65860e33e613bddc5d8d63f256e935e629a5627d70c3115f76974b",
+    "a0b72eee588e5094e5caf35ce1988c19fb10e326fdc2ad013af09d7709d18cd7"
   ],
   "official_class_sha256": "d63d4bf27f29603a733d06e27ba5fbb40488acf9d1d696354a88b886758f70a7",
-  "pdf_sha256": "97712ca19fcab087723286254b6f43ac3e0aa61a6d79c2a1f7b3497362d9a4a7",
-  "source_zip_sha256": "3db25d92262145540c25e273af8c554a37d1da4037d370f7e9b02717235c2184",
+  "pdf_sha256": "8b05b5e97b82deeb4726bf4740284ea6e53080de0be1384a58c0e5b5f2177462",
+  "source_zip_sha256": "a0eddd64f1a6b412486141284cb2f5e2e63849cbf133b62992eae146c3acc34e",
   "archive_sources_sha256": {
+    ".gitattributes": "91d47669856d4523e7b865d4a4e4695c58ff6cc4c7f61bc3dd395cb2376f6bf0",
+    "verify_build.py": "90c109facc07f3d56e45e152bc78b8a747868ea3ad54d2bfe4335e3558492e1d",
+    "references.bib": "61232a8b28c6b7164dbbe425eb6f905ffe8836ce8a3258ae794e7b18cdab93a1",
+    "plot-source/check_results.py": "0529e1ea1da52a69e85fe7a27dffc3d9c0efbdd1d4b2ca3ec7247a81290d3d37",
+    "plot-source/contact-pair-measurements.csv": "fe7776be9a21db6bab26fa3ab8566701a5d5eec4de07458d00024fee6549bfe3",
+    "plot-source/write-prediction-layouts.csv": "23f393256f0fdb1d78c1c36a6aa25b09647c674b644a97fd31cd9a65a307d134",
     "author-manuscript.md": "153274dc6a55db18c1d504a35058fbbc10555469fd7dede25f239cebd005dd3e",
-    "main.tex": "2875be0921b575b3cbdaac9b6ab11bd3cf9910e25a1548a3a7ebb4e3c7c35b47",
-    "execution.tex": "ac0aa80758be918ab491a635e5f467a2b66a8b63225e3f964b08089263fda849",
-    "references-author.tex": "e65beeca3c723270f1efdcabf45764e257508727223ad15667553f6957039f08",
+    "main.tex": "2bb052e2e7b84546ae4b218b89c315b0ab58b0ad6c2ee6106688334bd73cbbef",
+    "execution.tex": "0cb5e56a5c65f037807ac9ef7fc0b05c142f0fe4055cae4ce8fea165c8a993ca",
+    "references-author.tex": "342da0fc9691cade60a31b367ff13d13866ac03dfda5f580eeb1e6ca94494df7",
     "IEEEtran.cls": "d63d4bf27f29603a733d06e27ba5fbb40488acf9d1d696354a88b886758f70a7",
-    "BUILD.md": "43f4301e1b7ccab344f2385b696e37503b8c1ecfc86c3945d533c619afd51b05",
+    "BUILD.md": "3da26d9cd73558d1be55d8fdb64c21f5de87fa471944d3e8ee5c5d40f0952cd2",
     "figures/origin-readback.pdf": "d145c7030842682dbda8204bedc8dc71bc90a4717249d8bf0e115ba79160c0c8",
     "figures/read-contact.pdf": "a1d1fe4928a8bf7615e50cab7520524fd44f3232d68086a1ff3199a0d27094fe",
     "figures/paired-push-paths.pdf": "91286d27712c1d17d768069bf3b0dd8574924bfe4de59824b7937946179922dd",
@@ -37,7 +44,7 @@
     "plot-source/sawyer-push-negative-24mm-one-read-terminal.png": "013c2c93ebe47c04b4fbd13f87e5934e78bc60967594635c223d0a4ee1b70d4f",
     "figures/study-workflow.pdf": "c426bcad0b10111dd6ac647ef3101756710b55c2a09456fb0309e298643ec3a4",
     "plot-source/study_workflow.py": "33a58a77e955d77bdc93d3842355080b7321b95a5322dca073e027e0bccab646",
-    "plot-source/panda_trajectories.py": "da84853d7e6eae2f3245507ad038c34ac967040d6f64163e5d1420678c75155b",
+    "plot-source/panda_trajectories.py": "02daa4646d8b226a9b74996504b33f9cdf5deb69df773598f2dfd93a8cffb418",
     "plot-source/panda-read-trajectories.csv": "4a62eb176093575d75c39ad241d7dfed0f94e302af98eeb084f4ca4ae7469024",
     "plot-source/push_paths.py": "076ab302752fea34e6cc5c531acc5f5b655110f66d4c4938f2a7a8e8de01a1b1",
     "plot-source/sawyer-layout-9123600.npz": "1666ed6d3a4aa86d8bb26b0076dbc5547b63b10fcdb7b3d1f86dab17558cf67d",
@@ -51,7 +58,7 @@
     "figures/heldout-read-policy.pdf": "b48adbac55108e39b654648decf06e8c515489441dafa59de5e64f36b3ea896c"
   },
   "named_deliverables_sha256": {
-    "RSS-2027_Cartesian-Target-Readback_Anonymous-Manuscript.pdf": "97712ca19fcab087723286254b6f43ac3e0aa61a6d79c2a1f7b3497362d9a4a7",
-    "RSS-2027_Cartesian-Target-Readback_LaTeX-Source.zip": "3db25d92262145540c25e273af8c554a37d1da4037d370f7e9b02717235c2184"
+    "RSS-2027_Cartesian-Target-Readback_Anonymous-Manuscript.pdf": "8b05b5e97b82deeb4726bf4740284ea6e53080de0be1384a58c0e5b5f2177462",
+    "RSS-2027_Cartesian-Target-Readback_LaTeX-Source.zip": "a0eddd64f1a6b412486141284cb2f5e2e63849cbf133b62992eae146c3acc34e"
   }
 }

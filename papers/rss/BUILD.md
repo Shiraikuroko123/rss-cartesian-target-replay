@@ -1,17 +1,22 @@
-The supplied English manuscript is preserved verbatim in `author-manuscript.md`. The typeset text is in `main.tex` and `execution.tex`. Its eight supplied reference entries appear in order in `references-author.tex`. The main file is `main.tex`. Run `latexmk -pdf -halt-on-error -interaction=nonstopmode main.tex` from this directory. A pdfLaTeX distribution with `natbib`, `plainnat`, `times`, `amsmath`, `booktabs`, `flushend` and `hyperref` suffices. The bundled `IEEEtran.cls` comes unmodified from the RSS LaTeX template.
+# Rebuilding the RSS manuscript
 
-The paper has five content pages and one references page. Four numbered figures use seven supplied PDF panels. Figure 1 puts the research workflow above the measured Panda trajectories. Run these commands from this directory to regenerate the panels.
+`main.tex` and `execution.tex` contain the current English revision. `author-manuscript.md` preserves the author's earlier wording. The eight rendered references come from `references-author.tex`. The paper uses the RSS `IEEEtran.cls` supplied here. To typeset it from the included figures, run the following in this directory.
 
+```sh
+latexmk -pdf -halt-on-error -interaction=nonstopmode main.tex
 ```
+
+To regenerate all seven plotted panels and verify the sensitivity analyses, run the commands below. The plots use the CSVs, one archived trajectory, and the two terminal camera frames in `plot-source/`. The test environment used Python 3.10, NumPy 1.26.4, Matplotlib 3.7.2 and TeX Live 2022. Include the LaTeX packages `IEEEtran`, `times`, `natbib`, `amsmath`, `amssymb`, `booktabs`, `graphicx`, `tabularx`, `flushend` and `hyperref`, along with Matplotlib's LaTeX font dependencies. The archived inputs suffice to redraw the figures without rerunning a simulator.
+
+```sh
 python plot-source/study_workflow.py
 python plot-source/panda_trajectories.py
 python plot-source/geometry_and_policy.py
 python plot-source/push_paths.py
 python plot-source/read_contact.py
+python plot-source/check_results.py
 ```
 
-The workflow script exports `figures/study-workflow.pdf` and checks the three experiment counts against the supplied records. The Panda script plots the paired target and hand distances from two steps before the read through twelve steps after at 20 Hz. In the full project checkout, passing `--extract` regenerates its CSV from eight paired layouts. The geometry and policy script compares the observed and analytic maxima for all eight prespecified Sawyer geometries, and selects every held-out condition in which the six tested read policies disagree. The path script selects both mirrored examples from the 216 paired outcomes, checks the native trajectory hash and checks the common goal against the recorded 3-D distance at every step. It uses the frame manifest to check the source PNG hashes, native terminal distances and success flags for the two photographed branches. Both views use the same camera, crop and control step. The last script cross-tabulates first-contact and terminal outcomes for all 216 paired conditions. Replotting needs NumPy, Matplotlib and LaTeX.
+Figure 1 uses controller probes, push counts and recorded Panda trajectories. Figure 2 uses 1,088 setter calls across eight geometries. Figure 3 uses paired outcomes, a selected complete layout trace and the two end-of-episode camera frames. Figure 4 uses all six schedules across 144 held-out conditions and shows all four disagreements. The check script reproduces the exploratory contact thresholds and paired bootstrap intervals from the released records. These inputs provide figure-level reproduction and aggregate checks. Recollecting the underlying episodes requires the original simulators and experiment code.
 
-Only the anonymized manuscript PDF is intended for the RSS 2027 Stage 1 submission form. The source archive is for the author. The official template's optional example identifier can be filled with a real assigned Paper ID, if requested by the live form. No submission number has been assigned here.
-
-The verified review PDF is `RSS-2027_Cartesian-Target-Readback_Anonymous-Manuscript.pdf`. The matching editable project is `RSS-2027_Cartesian-Target-Readback_LaTeX-Source.zip`. In the workspace checkout, run `python verify_build.py` after editing to publish both files and record their SHA-256 hashes in `verification.json`. The verifier rebuilds the journal-formatted paper from its source archive.
+The release verifier also requires PyMuPDF, Pillow and Poppler's `pdffonts` on PATH. `python verify_build.py` builds the PDF, packages an editable source ZIP, redraws all panels from that ZIP in a temporary directory, compiles the isolated copy, checks fonts and anonymity, and compares every rendered page with the initial build. It writes `verification.json`, a layout preview, `RSS-2027_Cartesian-Target-Readback_Anonymous-Manuscript.pdf` and `RSS-2027_Cartesian-Target-Readback_LaTeX-Source.zip`. On the project website the same review PDF is also named `rss-manuscript.pdf` and `rss-anonymous-manuscript.pdf`.

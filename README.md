@@ -1,45 +1,13 @@
-# RSS · Cartesian Target Readback
+# Cartesian Replay
 
-This repository contains the independent RSS submission page and
-reproducibility artifacts for **When Does Reading a Cartesian Target Change
-Robot Replay?**
+**When Does Reading a Cartesian Target Change Robot Replay?** is an independent research manuscript by Zhangwei Chen. The project page pairs native Sawyer simulation footage with the recorded object paths and branches for layout 9123600. [Project page](https://shiraikuroko123.github.io/rss-cartesian-target-replay/)
 
-The page and asset tree are RSS-only. RA-L has a separate repository and
-separate website at
-[`ral-controller-target-readback`](https://github.com/Shiraikuroko123/ral-controller-target-readback).
+## Inspect the study
 
-## Evidence boundary
+The explorer opens on the +24 mm, one-read push. Readers can switch between two mirrored offsets and two controller branches. All four videos are 1920 × 1080 with 150 control steps at 20 Hz, a half-second opening hold and a one-second final hold. The scrubber accounts for those held frames. The queries happen at step 36. The first recorded layout showing opposite outcome flips supplies one rescue and one loss. The study totals come from 216 comparisons. The timing experiment uses a further 144 conditions on 24 layouts. The supplementary clutter clips come from separate simulations.
 
-The main study is a simulation-based paired Sawyer replay protocol with 216
-matched comparisons. It traces a hidden Cartesian target through a bounded
-write, first contact, and the native task outcome. The page does not claim
-real-robot deployment or a universal target-readback schedule.
+The two plot coordinates in `assets/replay-paths.json` are object coordinates from `papers/rss/plot-source/sawyer-layout-9123600.npz`, in millimetres relative to the common goal, rounded to 0.01 mm. Reconstruction of the goal and its three-dimensional distance checks follow `papers/rss/plot-source/push_paths.py`. The four key prefixes are `24_5`, `24_none`, `-24_5`, and `-24_none`. [Paper package](papers/rss/BUILD.md) · [Sawyer media manifest](assets/videos/rss-media-manifest.json) · [Supplementary media manifest](assets/videos/rss-extension-manifest.json)
 
-The complex-tabletop section contains two supplementary clips. They are
-exploratory clutter, occlusion, and contact stress tests. They are not new RSS
-trials and do not change the paper statistics.
+## Preview
 
-## Media
-
-- `assets/videos/rss-sawyer-rescue-one-read-1080p.mp4` is the autoplay hero
-  replay.
-- The remaining RSS replay clips have independent poster frames and are shown
-  once in the evidence gallery.
-- `assets/videos/rss-extension-manifest.json` records the two supplementary
-  tabletop clips and their source reports.
-- `assets/videos/rss-media-manifest.json` records the frozen RSS replay
-  render provenance.
-
-## Local preview
-
-```powershell
-python -m http.server 8787
-```
-
-Open `http://127.0.0.1:8787/`.
-
-## Paper files
-
-- [`papers/rss/rss-manuscript.pdf`](papers/rss/rss-manuscript.pdf)
-- [`papers/rss/main.tex`](papers/rss/main.tex)
-- [`papers/rss/figures/`](papers/rss/figures/)
+Serve the repository root with a static web server supporting HTTP byte ranges to seek throughout the MP4. With Node.js and npm installed, `npx --yes http-server . -p 8787` serves the page at `http://localhost:8787`. GitHub Pages serves the same files directly. The site has no frontend build. Instrument Serif and Instrument Sans are self-hosted Latin subsets from Google Fonts. Their SIL Open Font License notices are in `assets/fonts/`.

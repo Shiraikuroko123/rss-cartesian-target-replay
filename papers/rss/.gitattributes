@@ -1,0 +1,6 @@
+plot-source/*.csv -text
+plot-source/*.npz -text
+plot-source/*.png -text
+figures/*.pdf -text
+*.pdf -text
+*.zip -text

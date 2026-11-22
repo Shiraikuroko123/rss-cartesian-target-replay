@@ -1,0 +1,25 @@
+{
+  "paper": "RSS",
+  "status": "supplementary-development-evidence",
+  "scope": "Two complex-tabletop clips are kept separate from the RSS 216-pair cohort and do not add a new paper statistic.",
+  "records": [
+    {
+      "file": "complex-online-six-objects.mp4",
+      "poster": "complex-online-six-objects-poster.jpg",
+      "source_report": "research_upgrade_20261119/occluded-pantry-001/RESULT_ZH.md",
+      "task": "LIBERO Spatial bowl placement",
+      "condition": "Original tabletop versus six-object clutter",
+      "policy": "OpenVLA-OFT with periodic visual queries",
+      "status": "exploratory online comparison"
+    },
+    {
+      "file": "complex-fixed-occlusion.mp4",
+      "poster": "complex-fixed-occlusion-poster.jpg",
+      "source_report": "research_upgrade_20261119/occluded-pantry-001/RESULT_ZH.md",
+      "task": "LIBERO Spatial bowl placement",
+      "condition": "Matched fixed action replay on original and cluttered pantry layouts",
+      "policy": "Recorded action tape",
+      "status": "fixed-tape contact and occlusion stress test"
+    }
+  ]
+}

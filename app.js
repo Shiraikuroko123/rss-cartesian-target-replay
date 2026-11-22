@@ -279,3 +279,36 @@ document.querySelector("#copy").addEventListener("click", async (event) => {
     button.textContent = "Citation selected";
   }
 });
+
+const figureDialog = document.querySelector("#figure-dialog");
+const figureImage = document.querySelector("#figure-large");
+if (typeof figureDialog.showModal === "function") {
+  document.querySelectorAll("a[data-zoom]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      const image = link.querySelector("img");
+      figureImage.src = link.href;
+      figureImage.alt = image.alt;
+      document.querySelector("#figure-description").textContent = image.alt;
+      document.querySelector("#figure-original").href = link.href;
+      figureDialog.showModal();
+      document.querySelector("#figure-close").focus();
+    });
+  });
+  document
+    .querySelector("#figure-close")
+    .addEventListener("click", () => figureDialog.close());
+  figureDialog.addEventListener("click", (event) => {
+    if (event.target !== figureDialog) return;
+    const box = figureDialog.getBoundingClientRect();
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+      figureDialog.close();
+  });
+}

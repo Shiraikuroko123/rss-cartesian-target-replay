@@ -50,7 +50,10 @@
       name="twitter:image"
       content="https://shiraikuroko123.github.io/rss-cartesian-target-replay/assets/replay-share.jpg"
     />
-    <meta name="twitter:image:alt" content="Cartesian Replay title alongside the simulated Sawyer tabletop push." />
+    <meta
+      name="twitter:image:alt"
+      content="Cartesian Replay title alongside the simulated Sawyer tabletop push."
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="author" content="Zhangwei Chen" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -204,6 +207,162 @@
           ><span>Layout 9123600 · Read scheduled at step 36</span>
         </div>
       </section>
+      <nav class="experiment-nav wrap" aria-label="Experiments">
+        <strong>Explore the paper</strong
+        ><a href="#replay-method">Paired replay</a
+        ><a href="#panda">Panda trajectories</a
+        ><a href="#geometry">Write geometry</a
+        ><a href="#results">Sawyer contact</a><a href="#timing">Query timing</a
+        ><a href="#prediction">Write prediction</a>
+      </nav>
+      <section class="wrap evidence-chapter" id="replay-method">
+        <div class="chapter-grid">
+          <div class="chapter-intro">
+            <h2>Where can a read change replay?</h2>
+            <p>
+              A relative Cartesian command is added to an origin. On an
+              accumulating controller that origin is the last target the
+              receiver actually wrote. After a dropped command, the sender can
+              still see the hand, but its numerical estimate of that stored
+              target can drift.
+            </p>
+            <p>
+              The two branches start from the same state. One estimates the
+              origin from the observed hand and command history. The other reads
+              the stored value once before choosing its next command. Both obey
+              the same action limits.
+            </p>
+          </div>
+          <figure class="paper-panel">
+            <a
+              class="image-link"
+              href="assets/paper-figures/study-workflow.svg"
+              data-zoom
+              aria-label="Enlarge Fig. 1A: Two branches, one demonstration"
+              ><img
+                src="assets/paper-figures/study-workflow.svg"
+                width="249"
+                height="112"
+                alt="A shared tape and hand observation feed an estimated or a read-back origin before a bounded write."
+                loading="lazy"
+                decoding="async"
+              /><span aria-hidden="true">Enlarge</span></a
+            >
+            <figcaption>
+              <strong>Fig. 1A · Two branches, one demonstration</strong>
+              <p>
+                Only the read branch receives the stored target. Following both
+                branches makes it possible to localize a difference at the next
+                write, the measured hand, or the object.
+              </p>
+              <a class="panel-pdf" href="papers/rss/figures/study-workflow.pdf"
+                >Original panel (PDF)</a
+              >
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="wrap evidence-chapter" id="panda">
+        <div class="chapter-grid invert">
+          <div class="chapter-intro">
+            <h2>A 120 mm correction can move the next write by 0.026 mm.</h2>
+            <p>
+              Eight simulated Panda block layouts were replayed through descent
+              and lift. During descent a read corrects a mean origin error of
+              91.26 mm and shifts the next target by 24.13 mm. Both branches
+              still lift the block.
+            </p>
+            <p>
+              During lift the mean origin error reaches 120.32 mm. Both branches
+              already request maximum upward displacement. The immediate
+              difference is just 0.026 mm, then grows to 53.82 mm four steps
+              later.
+            </p>
+            <a href="papers/rss/plot-source/panda-read-trajectories.csv"
+              >Eight paired trajectories (CSV)</a
+            >
+          </div>
+          <figure class="paper-panel">
+            <a
+              class="image-link"
+              href="assets/paper-figures/origin-readback.svg"
+              data-zoom
+              aria-label="Enlarge Fig. 1B: Descent and lift on the same arm"
+              ><img
+                src="assets/paper-figures/origin-readback.svg"
+                width="249"
+                height="160"
+                alt="Mean and eight layout traces of next-target and hand separation during Panda descent and lift."
+                loading="lazy"
+                decoding="async"
+              /><span aria-hidden="true">Enlarge</span></a
+            >
+            <figcaption>
+              <strong>Fig. 1B · Descent and lift on the same arm</strong>
+              <p>
+                Step zero is the read. Thin curves show the eight layouts and
+                thick lines their mean. The target and the measured hand
+                separate on different time scales.
+              </p>
+              <a class="panel-pdf" href="papers/rss/figures/origin-readback.pdf"
+                >Original panel (PDF)</a
+              >
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="wrap evidence-chapter" id="geometry">
+        <div class="chapter-grid">
+          <div class="chapter-intro">
+            <h2>Which targets can one command reach?</h2>
+            <p>
+              When the next command arrives intact, a single displacement must
+              work for every possible origin in the uncertainty box. Reading the
+              origin allows the controller to choose a separate displacement for
+              the observed state.
+            </p>
+            <p>
+              For the wide interval, the worst distance to the desired target
+              falls from 18 to 8 mm. In the out-of-reach case it stays at 20 mm.
+              Each row is one geometric condition. The 1,088 native Sawyer
+              setter calls repeat these conditions across tasks, seeds, sampled
+              origins and both choices.
+            </p>
+            <a href="papers/rss/plot-source/sawyer-native-writes.csv"
+              >Inspect native setter probes (CSV)</a
+            >
+          </div>
+          <figure class="paper-panel">
+            <a
+              class="image-link"
+              href="assets/paper-figures/one-step-geometry.svg"
+              data-zoom
+              aria-label="Enlarge Fig. 2: Eight one-step geometries"
+              ><img
+                src="assets/paper-figures/one-step-geometry.svg"
+                width="247"
+                height="167"
+                alt="Worst target distance in millimetres with a shared command and with origin-specific commands across eight geometric conditions."
+                loading="lazy"
+                decoding="async"
+              /><span aria-hidden="true">Enlarge</span></a
+            >
+            <figcaption>
+              <strong>Fig. 2 · Eight one-step geometries</strong>
+              <p>
+                Hollow circles use a common command for all possible origins.
+                Squares allow a different command at each origin. Overlap means
+                both choices have the same worst distance for that row.
+              </p>
+              <a
+                class="panel-pdf"
+                href="papers/rss/figures/one-step-geometry.pdf"
+                >Original panel (PDF)</a
+              >
+            </figcaption>
+          </figure>
+        </div>
+      </section>
       <section class="wrap section" id="results">
         <div class="story-title">
           <h2>One read. Two directions.</h2>
@@ -284,8 +443,218 @@
           The path plot shows the horizontal projection. The final distances
           above include all three spatial dimensions.
         </p>
+        <div class="paper-pair">
+          <figure class="paper-panel">
+            <a
+              class="image-link"
+              href="assets/paper-figures/paired-push-paths.svg"
+              data-zoom
+              aria-label="Enlarge Fig. 3, top: The same query under mirrored placements"
+              ><img
+                src="assets/paper-figures/paired-push-paths.svg"
+                width="247"
+                height="144"
+                alt="Top-down paired paths show rescue with a +24 mm offset and loss with a −24 mm offset."
+                loading="lazy"
+                decoding="async"
+              /><span aria-hidden="true">Enlarge</span></a
+            >
+            <figcaption>
+              <strong
+                >Fig. 3, top · The same query under mirrored placements</strong
+              >
+              <p>
+                The square marks the start, the star marks the goal and dots
+                mark the terminal object positions. These are the same two
+                offsets and four trajectories as in the video explorer.
+              </p>
+              <a
+                class="panel-pdf"
+                href="papers/rss/figures/paired-push-paths.pdf"
+                >Original panel (PDF)</a
+              >
+            </figcaption>
+          </figure>
+          <div class="endpoint-block" id="terminal-frames">
+            <h3>Four final frames</h3>
+            <div class="endpoint-grid">
+              <figure>
+                <a
+                  class="image-link"
+                  href="assets/paper-figures/sawyer-push-positive-24mm-no-read-terminal.png"
+                  data-zoom
+                  aria-label="Enlarge final frame, +24 mm object offset, no read, failure at 52.2 mm."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="assets/paper-figures/sawyer-push-positive-24mm-no-read-terminal.png"
+                    width="720"
+                    height="480"
+                    alt="+24 mm object offset, no read, failure at 52.2 mm."
+                  /><span aria-hidden="true">Enlarge</span></a
+                >
+                <figcaption>
+                  <b>+24 mm · No read</b><span>52.2 mm · failure</span>
+                </figcaption>
+              </figure>
+              <figure>
+                <a
+                  class="image-link"
+                  href="assets/paper-figures/sawyer-push-positive-24mm-one-read-terminal.png"
+                  data-zoom
+                  aria-label="Enlarge final frame, +24 mm object offset, one read, success at 41.1 mm."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="assets/paper-figures/sawyer-push-positive-24mm-one-read-terminal.png"
+                    width="720"
+                    height="480"
+                    alt="+24 mm object offset, one read, success at 41.1 mm."
+                  /><span aria-hidden="true">Enlarge</span></a
+                >
+                <figcaption>
+                  <b>+24 mm · One read</b><span>41.1 mm · success</span>
+                </figcaption>
+              </figure>
+              <figure>
+                <a
+                  class="image-link"
+                  href="papers/rss/plot-source/sawyer-push-negative-24mm-no-read-terminal.png"
+                  data-zoom
+                  aria-label="Enlarge final frame, −24 mm object offset, no read, success at 44.2 mm."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="papers/rss/plot-source/sawyer-push-negative-24mm-no-read-terminal.png"
+                    width="720"
+                    height="480"
+                    alt="−24 mm object offset, no read, success at 44.2 mm."
+                  /><span aria-hidden="true">Enlarge</span></a
+                >
+                <figcaption>
+                  <b>−24 mm · No read</b><span>44.2 mm · success</span>
+                </figcaption>
+              </figure>
+              <figure>
+                <a
+                  class="image-link"
+                  href="papers/rss/plot-source/sawyer-push-negative-24mm-one-read-terminal.png"
+                  data-zoom
+                  aria-label="Enlarge final frame, −24 mm object offset, one read, failure at 96.2 mm."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="papers/rss/plot-source/sawyer-push-negative-24mm-one-read-terminal.png"
+                    width="720"
+                    height="480"
+                    alt="−24 mm object offset, one read, failure at 96.2 mm."
+                  /><span aria-hidden="true">Enlarge</span></a
+                >
+                <figcaption>
+                  <b>−24 mm · One read</b><span>96.2 mm · failure</span>
+                </figcaption>
+              </figure>
+            </div>
+            <p class="fine">
+              <strong>Fig. 3, middle and companion frames.</strong> These are
+              four branches from the same filmed layout at step 149. The paper
+              shows the negative-offset pair. The additional positive-offset
+              views use the same released camera and show the corresponding
+              rescue. Final distances are measured in 3D.
+            </p>
+            <a
+              class="panel-pdf"
+              href="papers/rss/figures/sawyer-push-terminal-views.pdf"
+              >Published frame crop (PDF)</a
+            >
+            ·
+            <a
+              class="panel-pdf"
+              href="papers/rss/plot-source/paired-push-endpoint-frames.json"
+              >Frame manifest</a
+            >
+          </div>
+        </div>
+        <div class="contact-sensitivity">
+          <div>
+            <figure class="paper-panel">
+              <a
+                class="image-link"
+                href="assets/paper-figures/read-contact.svg"
+                data-zoom
+                aria-label="Enlarge Fig. 3, bottom: First sampled contact and final success"
+                ><img
+                  src="assets/paper-figures/read-contact.svg"
+                  width="247"
+                  height="74"
+                  alt="Of the 105 pairs with changed first contact, four are rescued and eight are lost. Of the other 111, two are rescued and four are lost."
+                  loading="lazy"
+                  decoding="async"
+                /><span aria-hidden="true">Enlarge</span></a
+              >
+              <figcaption>
+                <strong
+                  >Fig. 3, bottom · First sampled contact and final
+                  success</strong
+                >
+                <p>
+                  At the prespecified 2 mm cutoff, first contact changes in 105
+                  pairs. Twelve of these flip the final outcome. Six further
+                  flips occur among the 111 pairs with no detected first-contact
+                  change.
+                </p>
+                <a class="panel-pdf" href="papers/rss/figures/read-contact.pdf"
+                  >Original panel (PDF)</a
+                >
+              </figcaption>
+            </figure>
+          </div>
+          <div class="chapter-intro">
+            <h3>What counts as a contact change?</h3>
+            <p>
+              At the end of each control step we record pad contact. The
+              indicator changes when only one branch touches, the first sampled
+              control step differs, or the first mean pad contact point moves at
+              least the distance shown below in the object frame.
+            </p>
+            <table>
+              <caption>
+                Spatial threshold sensitivity on the same 216 pairs
+              </caption>
+              <thead>
+                <tr>
+                  <th>Threshold</th>
+                  <th>Pairs flagged</th>
+                  <th>Flips captured / 18</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1 mm</td>
+                  <td>124</td>
+                  <td>15</td>
+                </tr>
+                <tr>
+                  <td>2 mm</td>
+                  <td>105</td>
+                  <td>12</td>
+                </tr>
+                <tr>
+                  <td>4 mm</td>
+                  <td>79</td>
+                  <td>6</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="fine">
+              The 1 and 4 mm checks are exploratory. Impacts between control
+              steps and subsequent sliding can affect the endpoint even when the
+              first sampled contact appears unchanged.
+            </p>
+          </div>
+        </div>
       </section>
-      <section class="holdout">
+      <section class="holdout" id="timing">
         <div class="wrap story-title">
           <h2>Can the controller choose when to read?</h2>
           <div>
@@ -304,6 +673,89 @@
             <a href="papers/rss/plot-source/sawyer-policy-episodes.csv"
               >Inspect all six policies (CSV)
               <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+        <div class="wrap timing-grid">
+          <figure class="paper-panel">
+            <a
+              class="image-link"
+              href="assets/paper-figures/heldout-read-policy.svg"
+              data-zoom
+              aria-label="Enlarge Fig. 4: Every held-out condition with disagreement"
+              ><img
+                src="assets/paper-figures/heldout-read-policy.svg"
+                width="247"
+                height="142"
+                alt="Six policies and their read budgets across the four conditions with any disagreement. A dot indicates success and a cross indicates failure."
+                loading="lazy"
+                decoding="async"
+              /><span aria-hidden="true">Enlarge</span></a
+            >
+            <figcaption>
+              <strong
+                >Fig. 4 · Every held-out condition with disagreement</strong
+              >
+              <p>
+                A–D are the only four of 144 conditions in which the six
+                policies disagree. Each has dropped inputs. Read totals at left
+                count all 144 conditions.
+              </p>
+              <a
+                class="panel-pdf"
+                href="papers/rss/figures/heldout-read-policy.pdf"
+                >Original panel (PDF)</a
+              >
+            </figcaption>
+          </figure>
+          <div>
+            <h3>What the matched budget controls</h3>
+            <p>
+              The state rule spent 72 reads in the 72 dropped-input conditions
+              and four in intact conditions. Two offline controls each spent the
+              same 76 reads. One used the best development-set time and the
+              other used a permuted time from a different held-out layout.
+            </p>
+            <p>
+              The rule was prespecified to beat both controls on final success.
+              Against the fixed-time control it gained one push and lost one.
+              The paired difference was 0 percentage points with a 95%
+              layout-bootstrap interval from −2.08 to +2.08. All six policies
+              achieved 75/144.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="wrap evidence-chapter" id="prediction">
+        <div class="chapter-grid">
+          <div class="chapter-intro">
+            <h2>Can the next write be predicted?</h2>
+            <p>
+              On archived Sawyer traces we asked a narrower question. Holding
+              the current state fixed and assuming that the next command arrives
+              intact, would one read move the written target by at least 1 mm?
+            </p>
+          </div>
+          <div class="prediction-results">
+            <h3>Balanced accuracy on held-out layouts</h3>
+            <dl>
+              <div>
+                <dt>Shallow boosted tree</dt>
+                <dd>91.0%</dd>
+              </div>
+              <div>
+                <dt>Sent-command integration</dt>
+                <dd>85.8%</dd>
+              </div>
+            </dl>
+            <p>
+              Eight layouts supplied training data and 16 supplied the 43,200
+              correlated test steps. The geometry alone settled 2,861 labels,
+              all correctly. Applying the recorded command gain changed 574
+              labels. The endpoint is a one-step write difference.
+            </p>
+            <a href="papers/rss/plot-source/write-prediction-layouts.csv"
+              >Layout-level prediction scores (CSV)</a
             >
           </div>
         </div>
@@ -396,6 +848,14 @@
           <button type="button" id="copy">Copy BibTeX</button>
         </details>
       </section>
+      <dialog id="figure-dialog" aria-label="Enlarged paper figure">
+        <div class="dialog-actions">
+          <button id="figure-close" type="button">Close figure</button
+          ><a id="figure-original">Open image at full size</a>
+        </div>
+        <div class="dialog-scroll"><img id="figure-large" alt="" /></div>
+        <p id="figure-description"></p>
+      </dialog>
     </main>
     <footer class="wrap feet">
       <span>Zhangwei Chen · Independent research</span

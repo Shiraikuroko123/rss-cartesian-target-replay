@@ -10,4 +10,4 @@ The two plot coordinates in `assets/replay-paths.json` are object coordinates fr
 
 ## Preview
 
-Serve the repository root with a static web server supporting HTTP byte ranges to seek throughout the MP4. With Node.js and npm installed, `npx --yes http-server . -p 8787` serves the page at `http://localhost:8787`. GitHub Pages serves the same files directly. The site has no frontend build. Instrument Serif and Instrument Sans are self-hosted Latin subsets from Google Fonts. Their SIL Open Font License notices are in `assets/fonts/`.
+Serve the repository root with a static web server supporting HTTP byte ranges to seek throughout the MP4. With Node.js and npm installed, `npx --yes http-server . -p 8787` serves the page at `http://localhost:8787`. GitHub Pages serves the same files directly. The site has no frontend build. Barlow Condensed, Instrument Serif and Instrument Sans are self-hosted Latin subsets from Google Fonts. Their SIL Open Font License notices are in `assets/fonts/`.

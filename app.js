@@ -134,7 +134,33 @@ video.controls = false;
 playBar.hidden = false;
 selectReplay();
 
+function drawPosterTraces() {
+  if (!paths) return;
+  for (const [i, name] of ["rescue", "loss"].entries()) {
+    const base = document.querySelector(`[data-poster-path="${name}"]`);
+    let live = base.parentElement.querySelector(`[data-poster-live="${name}"]`);
+    if (!live) {
+      live = base.cloneNode();
+      live.removeAttribute("data-poster-path");
+      live.dataset.posterLive = name;
+      live.classList.add("live-ink");
+      base.after(live);
+    }
+    const steps = paths[name][branch].slice(0, frame + 1);
+    live.setAttribute(
+      "d",
+      steps
+        .map(
+          ([x, y], index) => `${index ? "L" : "M"}${x + 59 + 149 * i} ${8 - y}`,
+        )
+        .join(" "),
+    );
+    live.style.opacity = name === currentCase ? "1" : ".45";
+  }
+}
+
 function drawPath() {
+  drawPosterTraces();
   if (!paths || !plot.clientWidth || !plot.clientHeight) return;
   const context = plot.getContext("2d");
   const width = plot.clientWidth,
@@ -186,6 +212,15 @@ function drawPath() {
     context.arc(xAt(endX), yAt(endY), 2.6, 0, 2 * Math.PI);
     context.fill();
     if (route === branch) {
+      context.strokeStyle = "#d64720";
+      context.lineWidth = 3.5;
+      context.beginPath();
+      for (const [index, point] of points.slice(0, frame + 1).entries()) {
+        const [px, py] = point;
+        if (!index) context.moveTo(xAt(px), yAt(py));
+        else context.lineTo(xAt(px), yAt(py));
+      }
+      context.stroke();
       const [x, y] = points[frame];
       context.beginPath();
       context.arc(xAt(x), yAt(y), 4.4, 0, 2 * Math.PI);

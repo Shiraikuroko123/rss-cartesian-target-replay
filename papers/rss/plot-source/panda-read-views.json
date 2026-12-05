@@ -1,0 +1,28 @@
+{
+  "environment": {
+    "robosuite": "1.5.2",
+    "mujoco": "3.3.7",
+    "controller": "Panda Lift, desired origin, observer_read",
+    "layout": 237100
+  },
+  "source": "reports/ral-readback-next-20261120/panda-task",
+  "capture": "Native MuJoCo off-screen rendering immediately after the control step carrying the read. Fixed camera, visual geoms only. Display crops are identical for both phases. The illustrative one-axis geometry above the frames is separate from the recorded replay.",
+  "trace_sha256": "3642021dbf2512ae7e2464b91aef496398a196fa1f16b3a16ed6133fadce9c81",
+  "lift_py_sha256": "9e8561385e5d38ad47389af4bd3ae4ed5a78a494e0384ea86caaabfe1e2fcae6",
+  "verification": {
+    "max_abs_difference_full_120_steps_hand_cube_written_issued_origin": 0.0,
+    "read_state_hash_exact": true
+  },
+  "frames": {
+    "descend": {
+      "step": 40,
+      "filename": "panda-descend-read.png",
+      "sha256": "68ab71b31d5daff7d08fdfd15a36b2064cb0ea264457fb3f12db1b8b8fe9c914"
+    },
+    "raise": {
+      "step": 85,
+      "filename": "panda-raise-read.png",
+      "sha256": "8e1ae5cb711e1e2fdd0af001940811b78f46a7c425b9a53ebc47855d4fd73691"
+    }
+  }
+}

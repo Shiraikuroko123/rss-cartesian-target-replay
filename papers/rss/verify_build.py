@@ -23,7 +23,9 @@ SOURCES = [
     ".gitattributes", "verify_build.py", "references.bib", "plot-source/check_results.py",
     "plot-source/contact-pair-measurements.csv", "plot-source/write-prediction-layouts.csv",
     "author-manuscript.md", "main.tex", "execution.tex", "references-author.tex", "IEEEtran.cls", "BUILD.md",
-    "figures/origin-readback.pdf", "figures/read-contact.pdf", "figures/paired-push-paths.pdf",
+    "figures/origin-geometry-and-panda-layouts.pdf", "figures/origin-geometry-and-panda-layouts.svg",
+    "plot-source/panda-read-views.json", "plot-source/panda-descend-read.png", "plot-source/panda-raise-read.png",
+    "plot-source/render_panda.py", "plot-source/origin_geometry_and_layouts.py", "figures/origin-readback.pdf", "figures/read-contact.pdf", "figures/paired-push-paths.pdf",
     "figures/sawyer-push-terminal-views.pdf", "plot-source/paired-push-endpoint-frames.json",
     "plot-source/sawyer-push-negative-24mm-no-read-terminal.png",
     "plot-source/sawyer-push-negative-24mm-one-read-terminal.png",
@@ -86,7 +88,7 @@ def main():
         with zipfile.ZipFile(zip_path) as archive:
             archive.extractall(isolated)
         # Regenerate every panel using only the archived inputs before rebuilding TeX.
-        panel_scripts = ("study_workflow.py", "panda_trajectories.py", "geometry_and_policy.py",
+        panel_scripts = ("origin_geometry_and_layouts.py", "geometry_and_policy.py",
                          "push_paths.py", "read_contact.py", "check_results.py")
         for script in panel_scripts:
             subprocess.run([sys.executable, str(isolated / "plot-source" / script)], cwd=isolated, check=True)
@@ -96,14 +98,11 @@ def main():
         texts = [pg.get_text() for pg in pdf]
         assert texts == [pg.get_text() for pg in rebuilt]
         # Both scientific panels of the opening figure belong on page one.
-        for panel in ("study-workflow.pdf", "origin-readback.pdf"):
-            with fitz.open(isolated / "figures" / panel) as panel_pdf:
-                seen = {w[4] for w in rebuilt[0].get_text("words")}
-                required = {w[4] for w in panel_pdf[0].get_text("words")}
-                if panel == "study-workflow.pdf":
-                    assert {"Tape", "hand", "Sent", "commands", "Inferred", "origin",
-                            "Read-back", "Bounded", "write", "Contact", "timing"} <= required
-                assert required <= seen, (panel, required - seen)
+        with fitz.open(isolated / "figures" / "origin-geometry-and-panda-layouts.pdf") as panel_pdf:
+            seen = {w[4] for w in rebuilt[0].get_text("words")}
+            required = {w[4] for w in panel_pdf[0].get_text("words")}
+            assert {"Panda", "Stored", "Interior", "Saturated", "layouts", "Descent", "Lift", "Separation"} <= required
+            assert required <= seen, required - seen
         renders = page_hashes(pdf)
         assert renders == page_hashes(rebuilt)
         assert 2 <= len(pdf) <= 6
@@ -138,7 +137,7 @@ def main():
             "bibliography_entries": bibliography_count, "figures": figure_count, "tables": table_count,
             "zero_external_pdf_links": True, "empty_author_metadata": True,
             "embedded_type1_fonts": len(fonts), "overfull_boxes": 0,
-            "isolated_build_from_zip": True, "all_seven_panels_replotted_in_isolation": True, "isolated_text_and_page_rasters_match": True,
+            "isolated_build_from_zip": True, "all_numbered_figures_replotted_in_isolation": True, "isolated_text_and_page_rasters_match": True,
             "page_raster_sha256": renders, "official_class_sha256": digest(ROOT/"IEEEtran.cls"),
             "pdf_sha256": digest(ROOT/"main.pdf"), "source_zip_sha256": digest(zip_path),
             "archive_sources_sha256": {name: digest(ROOT/name) for name in SOURCES},

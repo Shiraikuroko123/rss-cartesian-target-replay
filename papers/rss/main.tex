@@ -20,7 +20,7 @@
 
 \begin{abstract}
 
-A Cartesian controller may store its next displacement origin internally while exposing only the end-effector position. We ask when reading that origin changes a task outcome. For a single intact command, we derive the reduction in worst-case target error over a box of possible origins. The loss bound and the realized change can differ sharply. During simulated Panda lifting, a read corrects a mean origin error of $120.32\,\mathrm{mm}$ yet changes the next target by only $0.026\,\mathrm{mm}$ because the upward command saturates. On 24 Sawyer pushing layouts, all 216 paired comparisons differ in their next write by at least $1\,\mathrm{mm}$. First sampled pad contact changes in 105 pairs. A read rescues 6 pushes and loses 12, reversing final success in 18 pairs. On 24 further layouts, a state-based rule spends 76 reads and succeeds on exactly the same 75 of 144 conditions as a zero-read observer. These paired results locate where a read first affects replay and show how strongly its effect on success depends on the object placement and query time tested.
+Cartesian manipulation controllers often execute displacement commands relative to an internally stored target while exposing only the measured end-effector position. When packets are dropped, attenuated, or clipped without sender notification, the sender's origin estimate drifts from the controller's internal setpoint. We ask when directly reading back that stored origin changes robot replay outcomes. For one intact command over an origin box, we derive the exact reduction in worst-case squared target error and characterize when readback strictly lowers that minimax loss. Tracing readback end-to-end across three simulated manipulators reveals three bottlenecks that decouple origin error from task success: (i) \emph{saturation and fault persistence} at the target writer---in Panda lifting, correcting a $120.32\,\mathrm{mm}$ mean origin error shifts the next target by only $0.026\,\mathrm{mm}$ under upward saturation before diverging to $53.82\,\mathrm{mm}$ four steps later; (ii) \emph{observer compensation} from hand measurements across clean and degraded sensing; and (iii) \emph{contact geometry}---across 24 Sawyer pushing layouts (216 pairs), every read shifts the next target by at least $4.45\,\mathrm{mm}$ and changes first sampled pad contact in 105 pairs, yet rescues 6 pushes while breaking 12 (18 reversals). On 24 held-out layouts (144 conditions), a state-based rule spends 76 reads and ties a zero-read observer at 75/144: all 72 drop-condition reads fire during the active five-step drop burst---violating the intact-command precondition and leaving trajectories unchanged---while post-burst fixed-time controls shift trajectories by up to $155.2\,\mathrm{mm}$ yet still cancel rescues and losses at 75/144.
 
 \end{abstract}
 
@@ -28,39 +28,37 @@ A Cartesian controller may store its next displacement origin internally while e
 
 \section{Introduction}
 
-In a simulated Panda lifting rollout, the replay controller's estimate of the next command origin drifts by approximately $120\,\text{mm}$. Because both compared branches already request the maximum upward displacement at that step, reading back the true origin shifts the next written target by an average of only $0.026\,\text{mm}$. Four control steps later, however, the mean written targets of the two branches diverge by $53.82\,\text{mm}$ (Fig.~\ref{fig:mechanism}). By contrast, during the descent phase, although the initial origin estimation error is smaller, readback shifts the written target by an average of $24.13\,\text{mm}$, yet both branches ultimately lift the block. This contrast raises a central question: under what conditions does reading the controller's internal Cartesian target actually alter task outcomes?
+In robot manipulation, demonstration replay, teleoperation, and learned visuomotor policies commonly issue relative Cartesian displacement commands to a low-level controller \citep{ref2,ref6}. That controller may apply each displacement either relative to the currently measured end-effector pose or relative to the previous target stored internally. In accumulated-origin mode, any unacknowledged input drop, attenuation, or safety override causes the sender's command history to diverge from the controller's true reference origin, leaving the sender to infer that hidden setpoint from end-effector motion or explicitly query a controller readback.
 
-A Cartesian displacement command can be executed either relative to the currently measured end-effector position or relative to the previous target stored by the controller. In the latter mode, if the receiver zeroes out an input without notifying the sender, integrating the sent command history reconstructs an erroneous reference origin. The replay policy must then either infer the target from observed end-effector motion or query the controller directly for a readback.
+Intuition from state estimation suggests querying whenever the origin estimate drifts substantially. Yet across eight simulated Panda lifting rollouts after five dropped upward commands, the replay observer's origin estimate drifts by a mean of $120.32\,\mathrm{mm}$, while reading back the true stored origin shifts the next written target by an average of only $0.026\,\mathrm{mm}$ because both the no-readback and readback branches remain saturated at the maximum upward displacement; four steps later, after desaturation, written targets diverge to $53.82\,\mathrm{mm}$ (Fig.~\ref{fig:mechanism}). Conversely, during descent, a smaller mean origin error ($91.26\,\mathrm{mm}$) shifts the next target by $24.13\,\mathrm{mm}$ immediately, yet both branches still lift the block.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/study-workflow.pdf}\par
-\makebox[\columnwidth][l]{\small\textsf{\textbf{B\quad Panda measurements}}}\par
-\includegraphics[trim=0 6bp 0 0,clip,width=\columnwidth]{figures/origin-readback.pdf}
-\caption{(A) Two replay branches operate on the same source demonstration by either estimating or reading back the command origin before issuing bounded displacement commands. (See Section IV-F and Fig.~\ref{fig:contact} for Sawyer object trajectories, final frames of both branches, and all paired outcomes.) (B) Divergence between the two branches in written target and end-effector position during Panda descent and lifting. Time zero marks the readback step; thin lines show 8 individual layouts, thick lines show the mean, and labels above denote the mean origin estimation error prior to readback.}
+\includegraphics[width=\columnwidth]{figures/origin-geometry-and-panda-layouts.pdf}
+\caption{(A) Both displacements start at the stored target; reading it alters the write in the interior but not under the tighter saturation limit. (B) Panda frames show the read branch of layout 237100 at descent step 40 and lift step 85, with mean origin errors across eight layouts. Each heatmap row tracks target or hand separation for one paired layout at $20\,\mathrm{Hz}$; dotted lines mark the read step.}
 \label{fig:mechanism}
 \end{figure}
 
-We use the controller probes and replay controls to relate worst-case write error to the target actually written. New paired pushes test whether a read changes pad contact and final success. For a separate set of held-out layouts, we hypothesized that scheduling reads from hand motion and predicted write changes would improve final-step push success over both fixed and permuted query times at the same total read budget. Our prespecified criterion required the lower 95\% layout-bootstrap bound on each paired success difference to exceed zero.
+This contrast raises a foundational question: \emph{when does reading a Cartesian controller's internal target actually alter robot replay and task outcomes?} We answer it by tracing one readback through four causal stages: (1) exact one-step target-writing geometry under displacement and workspace limits, (2) closed-loop observer compensation under clean, quantized, and delayed telemetry across Panda, Fetch, and Sawyer, (3) propagation from verified write shifts into pad-object contact and pushing success across 216 paired rollouts, and (4) held-out read scheduling across 144 pushing conditions, testing our prespecified hypothesis that state-based scheduling improves final-step success over budget-matched fixed and permuted schedules (requiring the lower 95\% layout-bootstrap bound on each paired difference to exceed zero).
 
-\section{What Is Observable During Replay}
+\section{Observability of Stored Targets}
 
-Prior work on action spaces has shown that a robot's low-level control interface substantially shapes learned manipulation behavior \citep{ref1}. For instance, ManiSkill2 converts demonstrations between different action spaces, including controllers referenced to measured poses versus target poses \citep{ref2}, while MimicGen maps end-effector target poses into bounded robot actions \citep{ref3}. Here, we study a controller receiving demonstration commands whose current reference origin may remain hidden to the sender even when the source demonstration and action conventions are known. Under this setting, we evaluate the marginal information gained by directly reading back that reference position.
+Low-level action spaces strongly shape contact-rich manipulation learning and transfer \citep{ref1,ref8}. Offline demonstration benchmarks highlight sensitivity to controller conventions \citep{ref6}, ManiSkill2 converts demonstrations across measured- versus target-pose controllers \citep{ref3}, and MimicGen maps target poses into bounded robot actions \citep{ref7}. Rather than redesigning the action space, we isolate the marginal value of directly reading back a hidden stored origin when demonstration and action conventions are known.
 
-From a networked control perspective, event-triggered control schedules communication based on state measurements \citep{ref6}, and execution acknowledgments eliminate uncertainty over which inputs actually reached the plant \citep{ref5}. The readback message considered in this work specifically reports the Cartesian target stored inside the controller. Starting from the next target write, we trace how this message cascades through end-effector motion and object contact.
+In networked control, event-triggered rules schedule communication from state residuals \citep{ref4,ref12}, and execution acknowledgments resolve which inputs reached the plant \citep{ref11}. Meanwhile, pushing mechanics and datasets show that small contact variations can drastically alter planar motion unless handled reactively \citep{ref5,ref9,ref13}. Here, a readback returns the controller's stored Cartesian target, letting us connect information geometry directly to contact and task success.
 
-Let $\mathbf{x}_t^\star$ and $\mathbf{x}_t$ denote the end-effector positions immediately before the $t$-th command in the source demonstration and during replay, respectively (superscript $\star$ denotes source-demonstration quantities), and let $\mathbf{g}_t^\star$ be the target written by the $t$-th command in the source demonstration. A readback returns the target currently stored on the receiver. Given the current command's displacement origin $\mathbf{b}$ and commanded displacement $\mathbf{d}$ (both in meters), the controller writes:
+Let $\mathbf{x}_t^\star$ and $\mathbf{x}_t$ denote the end-effector positions immediately before step $t$ in the source demonstration and replay, respectively (superscript $\star$ marks demonstration quantities), and let $\mathbf{b}_t^\star$ and $\mathbf{g}_t^\star$ be the corresponding demonstration origin and written target. A readback returns the receiver's currently stored target. Given origin $\mathbf{b}$ and commanded displacement $\mathbf{d}$ (in meters), the controller writes:
 
 \begin{equation}
-F(\mathbf{b},\mathbf{d}) = C(\mathbf{b} + \mathbf{d}), \quad \mathbf{d} \in \mathcal{D} = [-\mathbf{s}, \mathbf{s}].
+F(\mathbf{b},\mathbf{d}) = C(\mathbf{b} + \mathbf{d}), \quad \mathbf{d} \in \mathcal{D} = [-\mathbf{s}, \mathbf{s}],
 \label{eq:e1}
 \end{equation}
 
-Here, $\mathbf{s}$ is a vector of nonnegative per-axis displacement limits, $C$ clips each coordinate to its workspace interval, and vector intervals denote Cartesian products of per-axis intervals. A measured-origin controller sets $\mathbf{b} = \mathbf{x}_t$, whereas an accumulated-origin controller sets $\mathbf{b}$ to the target actually written at the previous step. In accumulated mode, once an input is overwritten or dropped, the same history of sent actions can be consistent with two different origins; only as the controlled arm responds physically does subsequent end-effector motion reveal the discrepancy.
+where $\mathbf{s} \ge \mathbf{0}$ gives per-axis displacement limits, $C$ clips each axis $j$ to its closed workspace interval $[w_{\min,j}, w_{\max,j}]$ ($w_{\min,j} \le w_{\max,j}$), and vector intervals denote Cartesian products. A measured-origin controller sets $\mathbf{b}_t = \mathbf{x}_t$; an accumulated-origin controller sets $\mathbf{b}_t$ to the target written at step $t - 1$. In accumulated mode, once an input is zeroed, attenuated, or dropped, identical transmitted histories can match distinct stored origins until arm motion exposes the discrepancy.
 
-\section{How Much Can One Readback Help?}\label{sec:theory}
+\section{Single-Step Theory: Value of One Readback}\label{sec:theory}
 
-We first analyze a single update step. Suppose the true origin $\mathbf{b}$ lies within a known box $\mathcal{B} = [\mathbf{L}, \mathbf{H}]$, the desired target is $\mathbf{h}$, and the next command will reach the target-writing function intact, with an option to read the true origin beforehand. Define the per-step squared target error $\ell(\mathbf{b}, \mathbf{d}) = \Vert{} F(\mathbf{b}, \mathbf{d}) - \mathbf{h} \Vert{}_2^2$. Without and with readback, the achievable worst-case (minimax) losses are:
+We first isolate one update step. Suppose the true origin $\mathbf{b}$ lies in a known box $\mathcal{B} = [\mathbf{L}, \mathbf{H}]$ ($\mathbf{L} \le \mathbf{H}$), the desired target is $\mathbf{h}$, and the next command will reach the target writer \emph{intact}, with an option to read $\mathbf{b}$ beforehand. For squared target error $\ell(\mathbf{b}, \mathbf{d}) = \Vert F(\mathbf{b}, \mathbf{d}) - \mathbf{h} \Vert_2^2$, the worst-case (minimax) losses without and with readback are:
 
 \begin{equation}
 \begin{aligned}
@@ -70,36 +68,37 @@ V_1 &= \max_{\mathbf{b} \in \mathcal{B}} \min_{\mathbf{d} \in \mathcal{D}} \ell(
 \label{eq:e2}
 \end{equation}
 
-Without readback, a single displacement $\mathbf{d}$ must serve all candidate origins in $\mathcal{B}$. With readback, the replay policy can tailor $\mathbf{d}$ to the observed origin. The gap $V_0 - V_1$ (in $\text{m}^2$) measures the exact reduction in worst-case squared target error afforded by one readback.
+Without readback, one displacement $\mathbf{d}$ must serve all $\mathbf{b} \in \mathcal{B}$; with readback, $\mathbf{d}$ adapts to $\mathbf{b}$. By the max--min inequality, $V_0 \ge V_1 \ge 0$, and $V_0 - V_1$ (in $\mathrm{m}^2$) is the exact worst-case squared-error reduction from one intact readback.
 
-\textbf{Closed-form computation.} Fix a coordinate axis and let $b, d, h, L, H, s$ denote the corresponding scalars, keeping $C$ for the per-axis workspace clip. Given $b$, the reachable target interval is $I_b = [C(b - s), C(b + s)]$, whose endpoints vary monotonically with $b$. Consequently, the worst-case distance from $h$ to $I_b$ is:
-
-\[
-r_1 = \max\{\operatorname{dist}(h, I_L),\, \operatorname{dist}(h, I_H)\}.
-\]
-
-If a single displacement $d$ is issued for all candidate origins, the worst-case absolute error is:
+\textbf{Closed-form computation.} Fix one axis with scalars $b, d, h, L, H, s$ and clip $C(u) = \clip(u, w_{\min}, w_{\max})$. Continuity and monotonicity of $C$ give the reachable target interval $I_b = [C(b - s), C(b + s)]$. Because $C(b - s) - h$ is nondecreasing and $h - C(b + s)$ is nonincreasing in $b$, $\dist(h, I_b) = \max\{C(b - s) - h,\, h - C(b + s),\, 0\}$ attains its maximum over $[L, H]$ at an endpoint:
 
 \[
-r(d) = \max\{h - C(L + d),\, C(H + d) - h\}.
+r_1 = \max\{\dist(h, I_L),\, \dist(h, I_H)\}.
 \]
 
-As $d$ increases, the first term is nonincreasing and the second term is nondecreasing. If the two terms intersect within $[-s, s]$, their intersection minimizes $r(d)$; otherwise, the optimum lies at one of the action-interval endpoints. Because both terms are piecewise affine, minimizing $r(d)$ only requires evaluating the two action endpoints, the workspace-clipping breakpoints, and any intersections between adjacent breakpoints. The per-axis losses are thus $v_0 = \min_{-s \le d \le s} r(d)^2$ and $v_1 = r_1^2$. Readback strictly reduces the worst-case loss on that axis if and only if no common displacement $d \in [-s, s]$ satisfies both
+For a shared displacement $d$, $[L, H]$ maps under $b \mapsto C(b + d)$ to $[C(L + d), C(H + d)]$, so $\max_{b \in [L, H]} |C(b + d) - h|$ simplifies to:
+
+\[
+r(d) = \max\{h - C(L + d),\, C(H + d) - h\},
+\]
+which is guaranteed nonnegative because $C(L + d) \le C(H + d)$.
+
+As $d$ increases, the first term is nonincreasing and the second is nondecreasing; hence any $d \in [-s, s]$ where they coincide globally minimizes $r(d)$, and otherwise the minimum lies at $-s$ or $s$. Since both terms are piecewise affine, minimizing $r(d)$ requires evaluating only $\{-s, s\}$, the clipping breakpoints $\{w_{\min}-L, w_{\max}-L, w_{\min}-H, w_{\max}-H\} \cap [-s, s]$, and any crossings between adjacent breakpoints. Thus $v_0 = \min_{-s \le d \le s} r(d)^2$ and $v_1 = r_1^2$. Since $r(d) \ge r_1 \ge 0$, readback strictly lowers worst-case loss ($v_0 > v_1$) if and only if no common $d \in [-s, s]$ satisfies both
 
 \begin{equation}
 C(L + d) \ge h - r_1, \quad C(H + d) \le h + r_1.
 \label{eq:e3}
 \end{equation}
 
-Since both $\mathcal{D}$ and $\mathcal{B}$ are Cartesian products and the squared Euclidean loss is additive across axes, $V_k = \sum_{j=1}^3 v_{k,j}$ for $k \in \{0, 1\}$. Note that replacing a non-axis-aligned uncertainty set with an enclosing bounding box ignores cross-axis correlations and alters the modeled uncertainty.
+Without workspace clipping ($C = \mathrm{id}$), Eq.~\eqref{eq:e3} reduces to $H - L \le 2r_1$: readback lowers worst-case loss precisely when the origin box half-width exceeds the unavoidable saturation margin $r_1$. Because $\mathcal{D}$ and $\mathcal{B}$ are Cartesian products and squared error is axis-additive, $V_k = \sum_{j=1}^3 v_{k,j}$ ($k \in \{0, 1\}$). Enclosing a non-axis-aligned uncertainty set in a box ignores cross-axis correlations and enlarges modeled uncertainty.
 
 \begin{figure}[t]
 \centering\includegraphics[trim=0 11bp 0 0,clip,width=\columnwidth]{figures/one-step-geometry.pdf}
-\caption{Worst-case Euclidean target distance (in $\text{mm}$) across eight predefined geometric conditions when using a single shared command versus origin-specific commands. Points are computed from Sawyer's native target-writing function across two tasks and two random seeds per task, which coincide exactly. Overlapping symbols on a row indicate that reading the origin does not reduce the worst-case loss under that condition.}
+\caption{Worst-case Euclidean target distance ($\sqrt{V_0}$ vs.\ $\sqrt{V_1}$, in $\mathrm{mm}$) across eight fixed geometries for a shared versus origin-specific command on Sawyer's native target writer (two tasks, two seeds each; all coincide identically). Overlapping symbols indicate $V_0 = V_1$.}
 \label{fig:geometry}
 \end{figure}
 
-We evaluated eight fixed geometries on Sawyer's native target writer. Across two tasks, two seeds per task, two readback settings and 17 origins including all box vertices, the 1,088 setter calls reproduced the analytical worst-case errors (Fig.~\ref{fig:geometry}). In one geometry, a read lowers the worst distance from $18$ to $8\,\mathrm{mm}$. In another, both settings have a worst distance of $20\,\mathrm{mm}$. Equality of the worst-case losses still permits different errors at a particular realized origin.
+Across all eight fixed geometries on Sawyer's native writer (two tasks, two seeds, two readback modes, and 17 origins including all box vertices), the 1,088 setter calls matched the analytical worst-case errors exactly (Fig.~\ref{fig:geometry}), lowering worst distance from $18$ to $8\,\mathrm{mm}$ on a wide box while remaining at $20\,\mathrm{mm}$ on an unreachable target. Crucially, $V_0 - V_1$ governs a single \emph{intact} command over $\mathcal{B}$, whereas closed-loop replay in Section~\ref{sec:experiments} issues certainty-equivalent actions from a point estimate $\widehat{\mathbf{b}}_t$: $V_0 = V_1$ still permits nonzero write shifts at realized origins, and task outcomes further depend on fault persistence and physical contact.
 
 \input{execution}
 

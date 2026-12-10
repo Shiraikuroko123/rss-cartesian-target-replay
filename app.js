@@ -254,15 +254,23 @@ fetch("assets/replay-paths.json")
     plot.replaceWith(fallback);
   });
 const notes = document.querySelector(".fieldnotes");
-notes.addEventListener("toggle", () => {
+function syncFieldnotesVideos() {
   for (const clip of notes.querySelectorAll("video")) {
-    if (notes.open && !clip.hasAttribute("src")) {
-      clip.poster = clip.dataset.poster;
-      clip.src = clip.dataset.extrasrc;
+    if (notes.open) {
+      if (!clip.hasAttribute("src")) {
+        clip.poster = clip.dataset.poster;
+        clip.src = clip.dataset.extrasrc;
+      }
+      clip.muted = true;
+      clip.loop = true;
+      if (allowAutomatic()) clip.play().catch(() => {});
+    } else {
+      clip.pause();
     }
-    if (!notes.open) clip.pause();
   }
-});
+}
+notes.addEventListener("toggle", syncFieldnotesVideos);
+syncFieldnotesVideos();
 document.querySelector("#copy").addEventListener("click", async (event) => {
   const button = event.currentTarget;
   try {
